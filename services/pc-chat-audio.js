@@ -151,7 +151,11 @@ export function createPcAudioPlayer({ onState, onDuration, onError }) {
 		audio.src = source
 		// 不添加 source.type：历史附件可能误报 MIME，交给浏览器按实际容器识别编码。
 		audio.onloadedmetadata = () => {
-			if (isCurrentAudio(session, audio, attempt) && Number.isFinite(audio.duration) && audio.duration > 0) {
+			if (!isCurrentAudio(session, audio, attempt)) return
+			// 浏览器可能误判音频时长；消息自带时长优先，metadata 仅用于缺失时补充。
+			const messageDuration = Number(session.message.durationSeconds)
+			if (Number.isFinite(messageDuration) && messageDuration > 0) return
+			if (Number.isFinite(audio.duration) && audio.duration > 0) {
 				onDuration(session.message.id, Math.ceil(audio.duration))
 			}
 		}

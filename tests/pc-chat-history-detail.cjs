@@ -195,6 +195,15 @@ async function verifyFlow() {
 }
 
 async function verifyFailuresAndRaces() {
+  for (const response of [{ Code: 9000007 }, { Code: 0, Data: { Code: '9000007' } }]) {
+    const missingResume = environment()
+    missingResume.request(async () => response)
+    await assert.rejects(
+      missingResume.service.getHistoryChatDetail('person-a', 'enterprise'),
+      /简历信息不存在，暂不能操作/
+    )
+  }
+
   for (const response of [{ Code: 1 }, { Code: 0, Data: { JobId: 'j' } },
     { Code: 0, Data: { JobId: 'j', ResumeId: 'r', PersonAccId: 'wrong' } },
     { Code: 0, Data: 'broken' }]) {

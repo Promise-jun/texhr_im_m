@@ -16,6 +16,9 @@ function accountId(value) {
 
 function responseData(response, title, { list = false } = {}) {
 	if (!response || response.Code === undefined || Number(response.Code) !== 0) {
+		if (response && Number(response.Code) === 9000007) {
+			throw new Error('简历信息不存在，暂不能操作')
+		}
 		throw new Error(`${title}失败，业务错误码：${response && response.Code !== undefined ? response.Code : 'unknown'}`)
 	}
 	let data = response.Data
@@ -33,6 +36,7 @@ function responseData(response, title, { list = false } = {}) {
 		throw new Error(`${title}失败：接口数据格式不正确`)
 	}
 	if (data.Code !== undefined && Number(data.Code) !== 0) {
+		if (Number(data.Code) === 9000007) throw new Error('简历信息不存在，暂不能操作')
 		throw new Error(`${title}失败，数据错误码：${data.Code}`)
 	}
 	return data

@@ -11,9 +11,8 @@
 		</view>
 
 		<!-- 消息区位于固定导航栏和底部按钮之间，避免首尾消息被遮挡。 -->
-		<scroll-view class="message-scroll" :style="{ top: scrollTopStyle }" scroll-y
-			:scroll-into-view="scrollIntoView" :scroll-with-animation="false"
-			@touchstart="stopInitialAutoScroll" @wheel="stopInitialAutoScroll">
+		<scroll-view class="message-scroll" :style="{ top: scrollTopStyle }" scroll-y :scroll-into-view="scrollIntoView"
+			:scroll-with-animation="false" @touchstart="stopInitialAutoScroll" @wheel="stopInitialAutoScroll">
 			<view class="message-content">
 				<view v-if="isLoading || loadError" class="load-status" :class="{ 'is-error': loadError }"
 					@click="loadHistoryDetail">
@@ -24,8 +23,10 @@
 
 				<view v-for="message in messages" :key="message.id" class="history-message">
 					<view v-if="message.time" class="time-divider">{{ message.time }}</view>
-					<view class="message-row" :class="[message.direction, { 'message-row--job-card': message.type === 'job-card' }]">
-						<image v-if="message.type !== 'job-card'" :src="failedAvatarIds.includes(message.id) ? (message.fallbackAvatar || defaultAvatar) : message.avatar"
+					<view class="message-row"
+						:class="[message.direction, { 'message-row--job-card': message.type === 'job-card' }]">
+						<image v-if="message.type !== 'job-card'"
+							:src="failedAvatarIds.includes(message.id) ? (message.fallbackAvatar || defaultAvatar) : message.avatar"
 							class="message-avatar" mode="aspectFill" @error="handleAvatarError(message)"></image>
 						<view class="message-bubble" :class="{
 							'message-bubble--image': message.type === 'image',
@@ -38,34 +39,49 @@
 								@click.stop="handleJobCardClick(message)">
 								<view class="job-message-heading">
 									<text class="job-message-name">{{ message.job.JobName || '职位信息' }}</text>
-									<text class="job-message-salary">{{ message.job.status ? message.job.Salary : '已失效' }}</text>
+									<text
+										class="job-message-salary">{{ message.job.status ? message.job.Salary : '已失效' }}</text>
 								</view>
-								<text v-if="message.job.CompanyName" class="job-message-company">{{ message.job.CompanyName }}</text>
-								<view v-if="message.job.Location || message.job.Experience || message.job.Education" class="job-message-requirements">
+								<text v-if="message.job.CompanyName"
+									class="job-message-company">{{ message.job.CompanyName }}</text>
+								<view v-if="message.job.Location || message.job.Experience || message.job.Education"
+									class="job-message-requirements">
 									<view v-if="message.job.Location" class="job-message-requirement">
-										<image src="/static/icon_location.png" class="job-message-icon" mode="aspectFit"></image>
+										<image src="/static/icon_location.png" class="job-message-icon"
+											mode="aspectFit"></image>
 										<text>{{ message.job.Location }}</text>
 									</view>
 									<view v-if="message.job.Experience" class="job-message-requirement">
-										<image src="/static/icon_work.png" class="job-message-icon" mode="aspectFit"></image>
+										<image src="/static/icon_work.png" class="job-message-icon" mode="aspectFit">
+										</image>
 										<text>{{ message.job.Experience }}</text>
 									</view>
 									<view v-if="message.job.Education" class="job-message-requirement">
-										<image src="/static/icon_edu.png" class="job-message-icon" mode="aspectFit"></image>
+										<image src="/static/icon_edu.png" class="job-message-icon" mode="aspectFit">
+										</image>
 										<text>{{ message.job.Education }}</text>
 									</view>
 								</view>
-								<view v-if="message.job.Logo || message.job.EnterpriseManager || message.job.EnterpriseManagerPost" class="job-message-manager">
-									<image :src="failedJobLogoIds.includes(message.id) ? defaultAvatar : (message.job.Logo || defaultAvatar)"
-										class="job-message-logo" mode="aspectFit" @error="handleJobLogoError(message)"></image>
-									<text v-if="message.job.EnterpriseManager" class="job-message-manager-name">{{ message.job.EnterpriseManager }}</text>
-									<text v-if="message.job.EnterpriseManagerPost" class="job-message-manager-post">{{ message.job.EnterpriseManagerPost }}</text>
+								<view
+									v-if="message.job.Logo || message.job.EnterpriseManager || message.job.EnterpriseManagerPost"
+									class="job-message-manager">
+									<image
+										:src="failedJobLogoIds.includes(message.id) ? defaultAvatar : (message.job.Logo || defaultAvatar)"
+										class="job-message-logo" mode="aspectFit" @error="handleJobLogoError(message)">
+									</image>
+									<text v-if="message.job.EnterpriseManager"
+										class="job-message-manager-name">{{ message.job.EnterpriseManager }}</text>
+									<text v-if="message.job.EnterpriseManagerPost"
+										class="job-message-manager-post">{{ message.job.EnterpriseManagerPost }}</text>
 								</view>
-								<view v-if="message.job.EnterpriseTime" class="job-message-tip">{{ message.job.EnterpriseTime }}</view>
+								<view v-if="message.job.EnterpriseTime" class="job-message-tip">
+									{{ message.job.EnterpriseTime }}</view>
 							</view>
 							<image v-else-if="message.type === 'image'" :src="message.url" class="message-image"
-								mode="widthFix" @load="scrollToBottom" @error="scrollToBottom" @click.stop="previewImage(message.url)"></image>
-							<view v-else-if="message.type === 'audio'" class="audio-message-content" @click.stop="playAudioMessage(message)">
+								mode="widthFix" @load="scrollToBottom" @error="scrollToBottom"
+								@click.stop="previewImage(message.url)"></image>
+							<view v-else-if="message.type === 'audio'" class="audio-message-content"
+								@click.stop="playAudioMessage(message)">
 								<text>{{ audioPlayingId === message.id ? '❚❚' : '▶' }}</text>
 								<text>{{ message.durationSeconds ? `${message.durationSeconds}\"` : '语音' }}</text>
 							</view>
@@ -86,13 +102,13 @@
 
 		<!-- 继续聊聊依次校验职位、确认切换、发送消息，成功后才进入聊天页。 -->
 		<view class="fixed-footer">
-			<button class="continue-button" :disabled="!canContinueChat || isContinuingChat"
-				:loading="isContinuingChat" @click="continueChat">继续聊聊</button>
+			<button class="continue-button" :disabled="!canContinueChat || isContinuingChat" :loading="isContinuingChat"
+				@click="continueChat">继续聊聊</button>
 		</view>
 
 		<!-- 职位失效或招满时，从企业发布中的职位中选择新的沟通职位。 -->
-		<uni-popup ref="jobPicker" :key="jobPickerVersion" type="bottom" background-color="#ffffff" border-radius="20rpx 20rpx 0 0"
-			@change="handleJobPickerChange">
+		<uni-popup ref="jobPicker" :key="jobPickerVersion" type="bottom" background-color="#ffffff"
+			border-radius="20rpx 20rpx 0 0" @change="handleJobPickerChange">
 			<view class="job-picker-sheet">
 				<view class="job-picker-heading">
 					<text class="job-picker-title">点击选择沟通职位</text>
@@ -100,11 +116,13 @@
 				</view>
 				<scroll-view class="job-picker-list" scroll-y>
 					<view v-if="isLoadingJobs" class="job-picker-status">正在加载职位...</view>
-					<view v-else-if="jobListError" class="job-picker-status job-picker-status--error" @click="loadHistoryJobList">
+					<view v-else-if="jobListError" class="job-picker-status job-picker-status--error"
+						@click="loadHistoryJobList">
 						{{ jobListError }}，点击重试
 					</view>
 					<view v-else-if="!jobList.length" class="job-picker-status">该企业无发布中职位，暂无法发起聊天</view>
-					<view v-else v-for="job in jobList" :key="job.key" class="job-picker-item" @click="selectHistoryChatJob(job)">
+					<view v-else v-for="job in jobList" :key="job.key" class="job-picker-item"
+						@click="selectHistoryChatJob(job)">
 						<text>{{ job.JobName }}-{{ job.Location }}-{{ job.Salary }}</text>
 					</view>
 				</scroll-view>
@@ -114,11 +132,22 @@
 </template>
 
 <script>
-	import { requestApi } from '../../../services/request'
-	import { NIM_EVENT, getNimInstance, getNimLoginError, isNimLoggedIn } from '../../../services/nim'
 	import {
-		getHistoryChatDetail, getHistoryChatMessages, getHistoryChatJobState,
-		getHistoryChatButton, changeHistoryChatJob, getHistoryChatJobList
+		requestApi
+	} from '../../../services/request'
+	import {
+		NIM_EVENT,
+		getNimInstance,
+		getNimLoginError,
+		isNimLoggedIn
+	} from '../../../services/nim'
+	import {
+		getHistoryChatDetail,
+		getHistoryChatMessages,
+		getHistoryChatJobState,
+		getHistoryChatButton,
+		changeHistoryChatJob,
+		getHistoryChatJobList
 	} from '../../../services/chat-history'
 	import {
 		appendExternalReturnUrl,
@@ -130,7 +159,9 @@
 	const CONTINUE_CHAT_TEXT = '我正在求职，请问贵公司还招人吗？'
 
 	export default {
-		components: { UniPopup },
+		components: {
+			UniPopup
+		},
 		data() {
 			return {
 				enterpriseAccId: '',
@@ -210,7 +241,13 @@
 							console.warn('[ChatHistory] 获取自定义消息职位状态失败', error)
 						}
 					}
-					return { ...message, job: { ...message.job, status } }
+					return {
+						...message,
+						job: {
+							...message.job,
+							status
+						}
+					}
 				}))
 			},
 			handleLoginStatus(status) {
@@ -245,21 +282,23 @@
 				this.loadError = ''
 				// 合并点击重试/登录通知的并发触发；成功后当前页面不重复拉取两份接口。
 				this._detailLoadPromise = (async () => {
-					if (!this.chatDetail) {
-						const loginService = getNimInstance().V2NIMLoginService
-						const personAccId = loginService && typeof loginService.getLoginUser === 'function'
-							? loginService.getLoginUser() : ''
-						const detail = await getHistoryChatDetail(personAccId, this.enterpriseAccId)
+						if (!this.chatDetail) {
+							const loginService = getNimInstance().V2NIMLoginService
+							const personAccId = loginService && typeof loginService.getLoginUser ===
+								'function' ?
+								loginService.getLoginUser() : ''
+							const detail = await getHistoryChatDetail(personAccId, this.enterpriseAccId)
+							if (!this._detailPageAlive) return
+							this.chatDetail = detail
+						}
+						// 必须等 GetSingleChat 成功，再使用实际返回的双方账号读取全部历史记录。
+						const historyMessages = await getHistoryChatMessages(this.chatDetail.PersonAccId, this
+							.chatDetail.EnterpriseAccId)
+						const messages = await this.addJobStatusesBeforeRender(historyMessages)
 						if (!this._detailPageAlive) return
-						this.chatDetail = detail
-					}
-					// 必须等 GetSingleChat 成功，再使用实际返回的双方账号读取全部历史记录。
-					const historyMessages = await getHistoryChatMessages(this.chatDetail.PersonAccId, this.chatDetail.EnterpriseAccId)
-					const messages = await this.addJobStatusesBeforeRender(historyMessages)
-					if (!this._detailPageAlive) return
-					this.messages = messages
-					this._detailLoaded = true
-				})()
+						this.messages = messages
+						this._detailLoaded = true
+					})()
 					.catch(error => {
 						if (!this._detailPageAlive) return
 						this.loadError = error && error.message || '聊天记录加载失败'
@@ -279,7 +318,8 @@
 				// 等消息及加载提示完成渲染后滚动；图片后续撑高内容时重新定位同一锚点。
 				this.scrollIntoView = ''
 				this.$nextTick(() => {
-					if (this._detailPageAlive && this._keepHistoryAtBottom) this.scrollIntoView = 'history-message-bottom'
+					if (this._detailPageAlive && this._keepHistoryAtBottom) this.scrollIntoView =
+						'history-message-bottom'
 				})
 			},
 			stopInitialAutoScroll() {
@@ -293,7 +333,12 @@
 				this.isContinuingChat = true
 				this.jobState = null
 				try {
-					const { JobId, ResumeId, PersonAccId, EnterpriseAccId } = this.chatDetail
+					const {
+						JobId,
+						ResumeId,
+						PersonAccId,
+						EnterpriseAccId
+					} = this.chatDetail
 					const state = await getHistoryChatJobState(JobId)
 					if (!this._detailPageAlive) return
 					this.jobState = state
@@ -316,8 +361,15 @@
 					let pending = this._pendingContinueChat
 					if (!pending || pending.jobId !== targetJobId || pending.resumeId !== ResumeId ||
 						pending.personAccId !== PersonAccId || pending.enterpriseAccId !== targetAccId) {
-						pending = { jobId: targetJobId, resumeId: ResumeId, personAccId: PersonAccId,
-							enterpriseAccId: targetAccId, enterprise: null, customSent: false, textSent: false }
+						pending = {
+							jobId: targetJobId,
+							resumeId: ResumeId,
+							personAccId: PersonAccId,
+							enterpriseAccId: targetAccId,
+							enterprise: null,
+							customSent: false,
+							textSent: false
+						}
 						this._pendingContinueChat = pending
 					}
 					if (shouldSwitch && !pending.enterprise) {
@@ -342,7 +394,10 @@
 						await this.openContinuedChat(this._pendingContinueChat, error.chatLimitsSuccessStep)
 						return
 					}
-					uni.showToast({ title: error && error.message || '继续聊天失败，请重试', icon: 'none' })
+					uni.showToast({
+						title: error && error.message || '继续聊天失败，请重试',
+						icon: 'none'
+					})
 					console.error('[ChatHistory] 继续聊天失败', error)
 				} finally {
 					if (this._detailPageAlive && !this._continueChatOpened) this.isContinuingChat = false
@@ -370,7 +425,8 @@
 				this.jobListError = ''
 				try {
 					const jobs = await getHistoryChatJobList(this.chatDetail.EnterpriseAccId)
-					if (this._detailPageAlive && this.isJobPickerVisible && requestId === this._jobListRequestId) this.jobList = jobs
+					if (this._detailPageAlive && this.isJobPickerVisible && requestId === this._jobListRequestId) this
+						.jobList = jobs
 				} catch (error) {
 					if (this._detailPageAlive && this.isJobPickerVisible && requestId === this._jobListRequestId) {
 						this.jobListError = error && error.message || '职位列表加载失败'
@@ -391,7 +447,9 @@
 				if (resolve) resolve(null)
 			},
 			closeJobPicker() {
-				this.handleJobPickerChange({ show: false })
+				this.handleJobPickerChange({
+					show: false
+				})
 				if (this.$refs && this.$refs.jobPicker) this.$refs.jobPicker.close()
 			},
 			selectHistoryChatJob(job) {
@@ -406,10 +464,14 @@
 				return new Promise((resolve, reject) => {
 					this._continueModalResolve = resolve
 					uni.showModal({
-						title: '提示', content: '是否切换聊天职位', confirmText: '立即切换',
+						title: '提示',
+						content: '是否切换聊天职位',
+						confirmText: '立即切换',
 						success: result => resolve(Boolean(result && result.confirm)),
 						fail: () => reject(new Error('打开职位切换提示失败')),
-						complete: () => { this._continueModalResolve = null }
+						complete: () => {
+							this._continueModalResolve = null
+						}
 					})
 				})
 			},
@@ -422,22 +484,37 @@
 					typeof nim.V2NIMConversationIdUtil.p2pConversationId !== 'function' || !creator || !service ||
 					typeof creator.createCustomMessage !== 'function' || typeof creator.createTextMessage !== 'function' ||
 					typeof service.sendMessage !== 'function') throw new Error('当前聊天服务不支持发送消息')
-				return { creator, service, conversationId: nim.V2NIMConversationIdUtil.p2pConversationId(enterpriseAccId) }
+				return {
+					creator,
+					service,
+					conversationId: nim.V2NIMConversationIdUtil.p2pConversationId(enterpriseAccId)
+				}
 			},
 			async checkContinueChatLimits(pending) {
 				const response = await requestApi({
 					Name: 'Chat.MyChat.Limits',
-					Content: { JobId: pending.jobId, ResumeId: pending.resumeId, IsSendMsg: true }
+					Content: {
+						JobId: pending.jobId,
+						ResumeId: pending.resumeId,
+						IsSendMsg: true
+					}
 				})
 				if (!this._detailPageAlive) return false
 				if (!response || Number(response.Code) !== 0) {
 					const code = response && response.Code !== undefined ? response.Code : 'unknown'
-					throw new Error(`获取沟通状态失败，业务错误码：${code}`)
+					const errorMessage = response && typeof response.ErrorMessage === 'string' ?
+						response.ErrorMessage.trim() :
+						''
+					throw new Error(errorMessage || `获取沟通状态失败，业务错误码：${code}`)
 				}
 				let data = response.Data
 				if (data === undefined || data === null || data === '') data = {}
 				else if (typeof data === 'string') {
-					try { data = JSON.parse(data) } catch (error) { throw new Error('沟通限制接口返回的数据格式不正确') }
+					try {
+						data = JSON.parse(data)
+					} catch (error) {
+						throw new Error('沟通限制接口返回的数据格式不正确')
+					}
 				}
 				if (!data || typeof data !== 'object' || Array.isArray(data)) {
 					throw new Error('沟通限制接口返回的数据格式不正确')
@@ -474,13 +551,20 @@
 			async sendContinueChatMessages(pending) {
 				const context = this.getContinueMessageContext(pending.enterpriseAccId)
 				if (!context) return false
-				const { creator, service, conversationId } = context
+				const {
+					creator,
+					service,
+					conversationId
+				} = context
 				// 切换成功先发送 type=5 卡片；逐条等待 SDK 回执，失败重试不重发已成功的消息。
 				if (pending.enterprise && !pending.customSent) {
 					if (!await this.checkContinueChatLimits(pending)) return false
 					await this.checkOtherBlockedBeforeSend(pending.enterpriseAccId, pending)
 					if (!this._detailPageAlive || this._pendingContinueChat !== pending) return false
-					const message = creator.createCustomMessage('', JSON.stringify({ type: 5, data: pending.enterprise }))
+					const message = creator.createCustomMessage('', JSON.stringify({
+						type: 5,
+						data: pending.enterprise
+					}))
 					const result = await service.sendMessage(message, conversationId)
 					if (!result || !result.message) throw new Error('职位变更消息发送失败')
 					pending.customSent = true
@@ -490,7 +574,8 @@
 					if (!await this.checkContinueChatLimits(pending)) return false
 					await this.checkOtherBlockedBeforeSend(pending.enterpriseAccId, pending)
 					if (!this._detailPageAlive || this._pendingContinueChat !== pending) return false
-					const result = await service.sendMessage(creator.createTextMessage(CONTINUE_CHAT_TEXT), conversationId)
+					const result = await service.sendMessage(creator.createTextMessage(CONTINUE_CHAT_TEXT),
+						conversationId)
 					if (!result || !result.message) throw new Error('求职消息发送失败')
 					pending.textSent = true
 				}
@@ -499,8 +584,8 @@
 			openContinuedChat(pending, successStep) {
 				return new Promise((resolve, reject) => {
 					// 聊天页按双方账号查询最新会话，账号入口不会重复发送默认招呼语。
-					const successStepQuery = successStep
-						? `&successStep=${encodeURIComponent(JSON.stringify(successStep))}` : ''
+					const successStepQuery = successStep ?
+						`&successStep=${encodeURIComponent(JSON.stringify(successStep))}` : ''
 					const blockedWarningQuery = pending.blockedWarning ? '&blockedWarning=1' : ''
 					uni.redirectTo({
 						url: appendExternalReturnUrl(
@@ -524,7 +609,10 @@
 				const jobId = message.job.JobId === undefined || message.job.JobId === null ?
 					'' : String(message.job.JobId).trim()
 				if (!codeNum || !jobId) {
-					uni.showToast({ title: !codeNum ? '未获取到公司编号' : '未获取到职位编号', icon: 'none' })
+					uni.showToast({
+						title: !codeNum ? '未获取到公司编号' : '未获取到职位编号',
+						icon: 'none'
+					})
 					return
 				}
 				const url = `https://m.texhr.cn/zp${encodeURIComponent(codeNum)}/${encodeURIComponent(jobId)}/`
@@ -540,7 +628,10 @@
 					return
 				}
 				// #endif
-				uni.showToast({ title: '当前环境无法打开页面', icon: 'none' })
+				uni.showToast({
+					title: '当前环境无法打开页面',
+					icon: 'none'
+				})
 			},
 			handleAvatarError(message) {
 				if (!this.failedAvatarIds.includes(message.id)) this.failedAvatarIds.push(message.id)
@@ -550,10 +641,13 @@
 			},
 			previewImage(url) {
 				const urls = this.messages.filter(message => message.type === 'image').map(message => message.url)
-				if (url) uni.previewImage({ current: url, urls })
+				if (url) uni.previewImage({
+					current: url,
+					urls
+				})
 			},
 			audioBubbleWidth(message) {
-				const seconds = Math.min(60, Math.max(1, message.durationSeconds || 1))
+				const seconds = 10
 				return `${Math.round(150 + (seconds - 1) * 320 / 59)}rpx`
 			},
 			playAudioMessage(message) {
@@ -562,7 +656,10 @@
 				this.destroyAudioPlayer()
 				if (isPlaying) return
 				if (typeof uni.createInnerAudioContext !== 'function') {
-					uni.showToast({ title: '当前环境不支持语音播放', icon: 'none' })
+					uni.showToast({
+						title: '当前环境不支持语音播放',
+						icon: 'none'
+					})
 					return
 				}
 				const player = uni.createInnerAudioContext()
@@ -575,7 +672,10 @@
 				player.onError(() => {
 					if (this._audioPlayer !== player) return
 					this.destroyAudioPlayer()
-					if (this._detailPageAlive) uni.showToast({ title: '语音播放失败，请重试', icon: 'none' })
+					if (this._detailPageAlive) uni.showToast({
+						title: '语音播放失败，请重试',
+						icon: 'none'
+					})
 				})
 				player.play()
 			},
@@ -602,6 +702,7 @@
 		color: #333333;
 		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	}
+
 	.fixed-header {
 		position: fixed;
 		top: 0;
@@ -611,6 +712,7 @@
 		background: #ffffff;
 		border-bottom: 1rpx solid #eeeeee;
 	}
+
 	.navigation-bar {
 		position: relative;
 		display: flex;
@@ -618,6 +720,7 @@
 		justify-content: center;
 		height: 88rpx;
 	}
+
 	.back-button {
 		position: absolute;
 		top: 0;
@@ -628,6 +731,7 @@
 		width: 88rpx;
 		height: 88rpx;
 	}
+
 	.back-icon {
 		width: 18rpx;
 		height: 18rpx;
@@ -635,7 +739,12 @@
 		border-left: 3rpx solid #202020;
 		transform: rotate(45deg);
 	}
-	.navigation-title { font-size: 32rpx; color: #222222; }
+
+	.navigation-title {
+		font-size: 32rpx;
+		color: #222222;
+	}
+
 	.message-scroll {
 		position: fixed;
 		right: 0;
@@ -644,23 +753,50 @@
 		box-sizing: border-box;
 		background: #f3f6f8;
 	}
-	.message-content { box-sizing: border-box; min-height: 100%; padding: 24rpx 28rpx 4rpx; }
-	.message-bottom { height: 2rpx; }
-	.load-status, .empty-state {
+
+	.message-content {
+		box-sizing: border-box;
+		min-height: 100%;
+		padding: 24rpx 28rpx 4rpx;
+	}
+
+	.message-bottom {
+		height: 2rpx;
+	}
+
+	.load-status,
+	.empty-state {
 		padding: 60rpx 0;
 		text-align: center;
 		font-size: 24rpx;
 		line-height: 1.6;
 		color: #a0a4a8;
 	}
-	.load-status.is-error { color: #f37324; }
-	.time-divider { padding: 12rpx 0 36rpx; text-align: center; font-size: 24rpx; color: #a8a8a8; }
+
+	.load-status.is-error {
+		color: #f37324;
+	}
+
+	.time-divider {
+		padding: 12rpx 0 36rpx;
+		text-align: center;
+		font-size: 24rpx;
+		color: #a8a8a8;
+	}
+
 	.message-row {
 		display: flex;
 		align-items: flex-end;
 		margin-bottom: 36rpx;
 	}
-	.message-avatar { flex-shrink: 0; width: 76rpx; height: 76rpx; border-radius: 50%; }
+
+	.message-avatar {
+		flex-shrink: 0;
+		width: 76rpx;
+		height: 76rpx;
+		border-radius: 50%;
+	}
+
 	.message-bubble {
 		box-sizing: border-box;
 		max-width: 68%;
@@ -671,35 +807,159 @@
 		word-break: break-all;
 		border-radius: 8rpx;
 	}
+
 	.message-row.other {
-		.message-avatar { margin-right: 28rpx; }
-		.message-bubble { background: #f37324; color: #ffffff; }
+		.message-avatar {
+			margin-right: 28rpx;
+		}
+
+		.message-bubble {
+			background: #f37324;
+			color: #ffffff;
+		}
 	}
+
 	.message-row.self {
 		flex-direction: row-reverse;
-		.message-avatar { margin-left: 28rpx; }
-		.message-bubble { background: #ffffff; color: #686868; }
+
+		.message-avatar {
+			margin-left: 28rpx;
+		}
+
+		.message-bubble {
+			background: #ffffff;
+			color: #686868;
+		}
 	}
-	.message-bubble.message-bubble--image { min-height: 0; padding: 0; overflow: hidden; background: transparent; }
-	.message-image { display: block; width: 320rpx; max-width: 100%; }
-	.audio-message-content { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; min-height: 50rpx; }
-	.message-text { white-space: pre-wrap; word-break: break-all; }
-	.message-emoji { display: inline-block; width: 44rpx; height: 44rpx; margin: 0 2rpx; vertical-align: middle; }
+
+	.message-bubble.message-bubble--image {
+		min-height: 0;
+		padding: 0;
+		overflow: hidden;
+		background: transparent;
+	}
+
+	.message-image {
+		display: block;
+		width: 320rpx;
+		max-width: 100%;
+	}
+
+	.audio-message-content {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24rpx;
+		min-height: 50rpx;
+	}
+
+	.message-text {
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+
+	.message-emoji {
+		display: inline-block;
+		width: 44rpx;
+		height: 44rpx;
+		margin: 0 2rpx;
+		vertical-align: middle;
+	}
+
 	.message-row.message-row--job-card .message-bubble {
-		width: 100%; max-width: 100%; min-height: 0; padding: 0; background: transparent; color: #303236;
+		width: 100%;
+		max-width: 100%;
+		min-height: 0;
+		padding: 0;
+		background: transparent;
+		color: #303236;
 	}
-	.job-message-card { box-sizing: border-box; width: 100%; padding: 26rpx; background: #ffffff; border-radius: 2rpx; }
-	.job-message-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20rpx; }
-	.job-message-name { flex: 1; min-width: 0; font-size: 34rpx; font-weight: 500; line-height: 1.3; }
-	.job-message-salary { flex-shrink: 0; font-size: 30rpx; color: #ff5c16; }
-	.job-message-company { display: block; margin-top: 18rpx; font-size: 26rpx; color: #777a7e; }
-	.job-message-requirements { display: flex; flex-wrap: wrap; gap: 20rpx; margin-top: 20rpx; }
-	.job-message-requirement { display: inline-flex; align-items: center; font-size: 24rpx; color: #686c70; }
-	.job-message-icon { flex-shrink: 0; width: 24rpx; height: 24rpx; margin-right: 8rpx; }
-	.job-message-manager { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; margin-top: 20rpx; }
-	.job-message-logo { width: 48rpx; height: 48rpx; border-radius: 2rpx; }
-	.job-message-manager-name, .job-message-manager-post { font-size: 28rpx; }
-	.job-message-tip { margin-top: 18rpx; padding-top: 18rpx; border-top: 1rpx solid #eeeeee; font-size: 22rpx; color: #a0a4a8; white-space: pre-wrap; }
+
+	.job-message-card {
+		box-sizing: border-box;
+		width: 100%;
+		padding: 26rpx;
+		background: #ffffff;
+		border-radius: 2rpx;
+	}
+
+	.job-message-heading {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 20rpx;
+	}
+
+	.job-message-name {
+		flex: 1;
+		min-width: 0;
+		font-size: 34rpx;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+
+	.job-message-salary {
+		flex-shrink: 0;
+		font-size: 30rpx;
+		color: #ff5c16;
+	}
+
+	.job-message-company {
+		display: block;
+		margin-top: 18rpx;
+		font-size: 26rpx;
+		color: #777a7e;
+	}
+
+	.job-message-requirements {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20rpx;
+		margin-top: 20rpx;
+	}
+
+	.job-message-requirement {
+		display: inline-flex;
+		align-items: center;
+		font-size: 24rpx;
+		color: #686c70;
+	}
+
+	.job-message-icon {
+		flex-shrink: 0;
+		width: 24rpx;
+		height: 24rpx;
+		margin-right: 8rpx;
+	}
+
+	.job-message-manager {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12rpx;
+		margin-top: 20rpx;
+	}
+
+	.job-message-logo {
+		width: 48rpx;
+		height: 48rpx;
+		border-radius: 2rpx;
+	}
+
+	.job-message-manager-name,
+	.job-message-manager-post {
+		font-size: 28rpx;
+	}
+
+	.job-message-tip {
+		margin-top: 18rpx;
+		padding-top: 18rpx;
+		border-top: 1rpx solid #eeeeee;
+		font-size: 22rpx;
+		color: #a0a4a8;
+		white-space: pre-wrap;
+	}
+
 	.fixed-footer {
 		position: fixed;
 		right: 0;
@@ -714,6 +974,7 @@
 		padding-bottom: env(safe-area-inset-bottom);
 		background: #ffffff;
 	}
+
 	.continue-button {
 		margin: 0;
 		padding: 0 44rpx;
@@ -723,15 +984,67 @@
 		background: #f37324;
 		color: #ffffff;
 		font-size: 26rpx;
-		&::after { border: 0; }
-		&[disabled] { background: #f6c09f; color: #ffffff; }
+
+		&::after {
+			border: 0;
+		}
+
+		&[disabled] {
+			background: #f6c09f;
+			color: #ffffff;
+		}
 	}
-	.job-picker-sheet { padding: 0 28rpx 16rpx; background: #ffffff; border-radius: 20rpx 20rpx 0 0; }
-	.job-picker-heading { display: flex; align-items: center; justify-content: space-between; height: 108rpx; }
-	.job-picker-title { font-size: 32rpx; color: #333333; }
-	.job-picker-close { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; font-size: 44rpx; color: #999999; }
-	.job-picker-list { height: 50vh; }
-	.job-picker-item { padding: 28rpx 0; border-bottom: 1rpx solid #eeeeee; font-size: 28rpx; line-height: 1.6; color: #333333; word-break: break-all; }
-	.job-picker-status { padding: 60rpx 0; text-align: center; font-size: 26rpx; line-height: 1.6; color: #999999; }
-	.job-picker-status--error { color: #f37324; }
+
+	.job-picker-sheet {
+		padding: 0 28rpx 16rpx;
+		background: #ffffff;
+		border-radius: 20rpx 20rpx 0 0;
+	}
+
+	.job-picker-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 108rpx;
+	}
+
+	.job-picker-title {
+		font-size: 32rpx;
+		color: #333333;
+	}
+
+	.job-picker-close {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 72rpx;
+		height: 72rpx;
+		font-size: 44rpx;
+		color: #999999;
+	}
+
+	.job-picker-list {
+		height: 50vh;
+	}
+
+	.job-picker-item {
+		padding: 28rpx 0;
+		border-bottom: 1rpx solid #eeeeee;
+		font-size: 28rpx;
+		line-height: 1.6;
+		color: #333333;
+		word-break: break-all;
+	}
+
+	.job-picker-status {
+		padding: 60rpx 0;
+		text-align: center;
+		font-size: 26rpx;
+		line-height: 1.6;
+		color: #999999;
+	}
+
+	.job-picker-status--error {
+		color: #f37324;
+	}
 </style>

@@ -104,6 +104,18 @@ async function verify() {
   normal.player.destroy()
   console.log('PASS: loading/playing/end states, metadata duration, click-to-stop, legacy play(), resource cleanup')
 
+  // 某些音频的浏览器 metadata 会误报为 4704 秒，不能覆盖消息自带的 14 秒。
+  const knownDuration = environment()
+  knownDuration.player.play({ ...message(), durationSeconds: 14 })
+  const knownAudio = knownDuration.audios[0]
+  knownAudio.duration = 4704; knownAudio.emit('loadedmetadata')
+  assert.equal(knownDuration.durations.length, 0, 'metadata must not overwrite the message duration')
+  knownAudio.emit('playing')
+  assert.deepEqual(last(knownDuration.states), ['a', 'playing'])
+  knownDuration.player.destroy()
+  assert.equal(knownDuration.errors.length, 0)
+  console.log('PASS: a 14-second message keeps its duration when browser metadata incorrectly reports 4704 seconds')
+
   const stale = environment(), pendingPlay = deferred()
   stale.playResult(() => pendingPlay.promise)
   stale.player.play(message('a'))
