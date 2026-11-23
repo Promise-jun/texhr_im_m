@@ -338,6 +338,7 @@
 		setActiveConversationId
 	} from '../../../services/nim'
 	import {
+		formatConversationTime,
 		markNimConversationRead,
 		sendNimP2PReadReceipt
 	} from '../../../services/conversation'
@@ -538,25 +539,6 @@
 			message && message.messageType,
 			message && message.text
 		].join('-')
-	}
-
-	function padNumber(value) {
-		return value < 10 ? `0${value}` : String(value)
-	}
-
-	function formatMessageTime(timestamp) {
-		const date = new Date(Number(timestamp) || Date.now())
-		const now = new Date()
-		const time = `${padNumber(date.getHours())}:${padNumber(date.getMinutes())}`
-		const isToday = date.getFullYear() === now.getFullYear() &&
-			date.getMonth() === now.getMonth() &&
-			date.getDate() === now.getDate()
-
-		if (isToday) return time
-		if (date.getFullYear() === now.getFullYear()) {
-			return `${padNumber(date.getMonth() + 1)}月${padNumber(date.getDate())}日 ${time}`
-		}
-		return `${date.getFullYear()}年${padNumber(date.getMonth() + 1)}月${padNumber(date.getDate())}日 ${time}`
 	}
 
 	function getGenderAvatar(gender) {
@@ -864,7 +846,7 @@
 						result.push({
 							id: `time-${message.id}`,
 							type: 'time',
-							content: formatMessageTime(message.timestamp)
+							content: formatConversationTime(message.timestamp || Date.now())
 						})
 					}
 					result.push(message)

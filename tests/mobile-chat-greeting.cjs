@@ -45,6 +45,7 @@ async function verify() {
   }
   const globals = {
     module: { exports: {} },
+    formatConversationTime: require('./conversation-time-helper.cjs'),
     maskPhoneNumbers,
     DEFAULT_TALENT_AVATAR: avatarContext.getTalentAvatar(),
     getTalentAvatar: avatarContext.getTalentAvatar,

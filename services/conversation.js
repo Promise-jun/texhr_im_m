@@ -206,13 +206,18 @@ function createP2pConversationId(accountId) {
 }
 
 /** 将 texhr 会话库返回结构转换成 index.vue 共用的聊天列表结构。 */
-export function normalizeHistoryConversation(session) {
+export function normalizeHistoryConversation(session, now = Date.now()) {
 	const targetId = session && session.Accid !== undefined && session.Accid !== null
 		? String(session.Accid).trim()
 		: ''
 	if (!targetId) return null
 
 	const conversationId = createP2pConversationId(targetId)
+	const showTime = session.ShowTime || ''
+	// 有完整日期时统一格式化；只有时分或相对日期的文案保留接口展示值。
+	const time = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T\s]|$)/.test(showTime)
+		? formatConversationListTime(showTime, now) || showTime
+		: showTime
 	return {
 		id: conversationId,
 		conversationId,
@@ -222,8 +227,7 @@ export function normalizeHistoryConversation(session) {
 		avatar: session.Icon || DEFAULT_AVATAR,
 		gender: session.Gender !== undefined ? session.Gender : session.Sex,
 		message: session.LastMsg || '暂无消息',
-		// 接口已提供用于会话列表展示的 ShowTime，保持服务端格式，不再二次转换。
-		time: session.ShowTime || '',
+		time,
 		stickTop: false,
 		mute: false,
 		unreadCount: 0,
@@ -332,12 +336,13 @@ function formatConversationClock(date) {
 	return `${padNumber(date.getHours())}:${padNumber(date.getMinutes())}`
 }
 
-/** 按聊天列表惯例显示日期，并始终精确到分钟。 */
+/** 沟通时间优先显示最近 24 小时，再按昨天、前天、今年和往年展示，精确到分钟。 */
 export function formatConversationTime(timestamp, now = Date.now()) {
 	if (!timestamp) return ''
 
 	const date = new Date(timestamp)
 	const currentDate = new Date(now)
+	if (Number.isNaN(date.getTime()) || Number.isNaN(currentDate.getTime())) return ''
 	const todayStart = new Date(
 		currentDate.getFullYear(),
 		currentDate.getMonth(),
@@ -347,15 +352,41 @@ export function formatConversationTime(timestamp, now = Date.now()) {
 	const calendarDayDiff = Math.round((todayStart - dateStart) / DAY_IN_MS)
 	const clock = formatConversationClock(date)
 
-	if (calendarDayDiff === 0) return clock
+	const elapsed = currentDate.getTime() - date.getTime()
+	if (calendarDayDiff === 0 || (elapsed >= 0 && elapsed < DAY_IN_MS)) return clock
 	if (calendarDayDiff === 1) return `昨天 ${clock}`
-	if (timestamp >= now - 7 * DAY_IN_MS) {
-		return `周${'日一二三四五六'.charAt(date.getDay())} ${clock}`
-	}
+	if (calendarDayDiff === 2) return `前天 ${clock}`
+	const day = `${padNumber(date.getMonth() + 1)}月${padNumber(date.getDate())}日 ${clock}`
 	if (date.getFullYear() === currentDate.getFullYear()) {
-		return `${date.getMonth() + 1}月${date.getDate()}日 ${clock}`
+		return day
 	}
-	return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${clock}`
+	return `${date.getFullYear()}年${day}`
+}
+
+/** 会话列表的较早日期只显示日期；最近三天仍保留具体时分。 */
+export function formatConversationListTime(timestamp, now = Date.now()) {
+	if (!timestamp) return ''
+
+	const date = new Date(timestamp)
+	const currentDate = new Date(now)
+	if (Number.isNaN(date.getTime()) || Number.isNaN(currentDate.getTime())) return ''
+	const todayStart = new Date(
+		currentDate.getFullYear(),
+		currentDate.getMonth(),
+		currentDate.getDate()
+	).getTime()
+	const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+	const calendarDayDiff = Math.round((todayStart - dateStart) / DAY_IN_MS)
+	const clock = formatConversationClock(date)
+	const elapsed = currentDate.getTime() - date.getTime()
+
+	if (calendarDayDiff === 0 || (elapsed >= 0 && elapsed < DAY_IN_MS)) return clock
+	if (calendarDayDiff === 1) return '昨天 ' + clock
+	if (calendarDayDiff === 2) return '前天 ' + clock
+
+	const day = padNumber(date.getMonth() + 1) + '月' + padNumber(date.getDate()) + '日'
+	if (date.getFullYear() === currentDate.getFullYear()) return day
+	return date.getFullYear() + '年' + day
 }
 
 export function getLastMessagePreview(lastMessage, conversationType) {
@@ -413,7 +444,7 @@ export function normalizeConversation(conversation, now = Date.now()) {
 			Number(conversation && conversation.type)
 		),
 		readState,
-		time: formatConversationTime(activityTime, now),
+		time: formatConversationListTime(activityTime, now),
 		activityTime,
 		stickTop: Boolean(conversation && conversation.stickTop),
 		mute: Boolean(conversation && conversation.mute),

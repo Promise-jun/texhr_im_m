@@ -1,6 +1,7 @@
 import { requestApi, ensureChatLimitsBeforeChangeJob } from './request'
 import { parseNimEmojiText } from './nim-emoji'
 import { getTalentAvatar } from './talent-avatar'
+import { formatConversationTime } from './conversation'
 
 export const CHAT_GET_SINGLE_API = 'Chat.Chat.GetSingleChat'
 export const CHAT_GET_SESSION_CONTENT_API = 'Chat.Chat.GetSessionContent'
@@ -232,16 +233,11 @@ function historyPersonData(payload) {
 
 function formatHistoryTime(value) {
 	const text = value === undefined || value === null ? '' : String(value)
-	// 接口可能返回 ISO 时间，也可能已经是“昨天 10:00”等展示文案；只格式化前者。
-	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text)) return text
+	// 接口可能返回完整日期，也可能已经是“昨天 10:00”等展示文案；只格式化前者。
+	if (!/^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T\s]|$)/.test(text)) return text
 	const date = new Date(text)
 	if (Number.isNaN(date.getTime())) return text
-	const now = new Date()
-	const pad = number => String(number).padStart(2, '0')
-	const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
-	if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()) return time
-	const day = `${pad(date.getMonth() + 1)}月${pad(date.getDate())}日 ${time}`
-	return date.getFullYear() === now.getFullYear() ? day : `${date.getFullYear()}年${day}`
+	return formatConversationTime(date.getTime())
 }
 
 export function normalizeHistoryMessage(row, index, perspective = 'person') {
@@ -257,7 +253,7 @@ export function normalizeHistoryMessage(row, index, perspective = 'person') {
 		avatar: accountId(row.Icon) || fallbackAvatar,
 		fallbackAvatar,
 		name: row.Name || '',
-		// 保留每条消息的时间，ISO 日期按 chat.vue 的规则转换为可读文案。
+		// 保留每条消息的时间，完整日期使用统一的沟通时间规则。
 		time: formatHistoryTime(row.ShowTime),
 		messageType
 	}

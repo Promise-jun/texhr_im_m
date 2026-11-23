@@ -1556,7 +1556,7 @@
 						uni.showToast({ title: '未获取到简历信息', icon: 'none' })
 						return
 					}
-					const resumeUrl = `https://www.texhr.cn/resumes/?ids=${encodeURIComponent(resumeId)}`
+					const resumeUrl = `http://www.texhr.cn/resumes/?ids=${encodeURIComponent(resumeId)}`
 					const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function'
 						? window.open(resumeUrl, '_blank') : null
 					if (!openedWindow) uni.showToast({ title: '无法打开新窗口，请检查浏览器设置', icon: 'none' })
@@ -1569,7 +1569,7 @@
 						uni.showToast({ title: '未获取到举报所需的聊天账号', icon: 'none' })
 						return
 					}
-					const reportUrl = `https://www.texhr.cn/report/ChatReportView?FromAccid=${encodeURIComponent(fromAccid)}&ToAccid=${encodeURIComponent(toAccid)}&reportType=enterprise`
+					const reportUrl = `http://www.texhr.cn/report/ChatReportView?FromAccid=${encodeURIComponent(fromAccid)}&ToAccid=${encodeURIComponent(toAccid)}&reportType=enterprise`
 					this.reportModalUrl = reportUrl
 					this.reportModalVisible = true
 					return
@@ -1585,13 +1585,13 @@
 			},
 			searchTalent() {
 				const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function'
-					? window.open('https://www.texhr.cn/ehr/resumesearch/', '_blank') : null
+					? window.open('http://www.texhr.cn/ehr/resumesearch/', '_blank') : null
 				if (!openedWindow) uni.showToast({ title: '无法打开新窗口，请检查浏览器设置', icon: 'none' })
 			},
 			openHistoryJobPublish() {
 				// 职位列表为空时，在新窗口打开职位发布页，避免打断当前聊天页面。
 				const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function'
-					? window.open('https://www.texhr.cn/ehr/jobpost/', '_blank') : null
+					? window.open('http://www.texhr.cn/ehr/jobpost/', '_blank') : null
 				if (!openedWindow) uni.showToast({ title: '无法打开新窗口，请检查浏览器设置', icon: 'none' })
 				// 完成发布入口操作后关闭空职位弹窗，并结束等待职位选择的流程。
 				this.cancelHistoryJobPicker()

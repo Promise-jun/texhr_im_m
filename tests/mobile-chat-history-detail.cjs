@@ -48,6 +48,7 @@ function environment() {
     return { Code: 0, Data: { Code: 0, Rows: [textRow] } }
   }
   const globals = {
+    formatConversationTime: require('./conversation-time-helper.cjs'),
     console: { error() {}, warn() {} }, setTimeout, clearTimeout,
     UniPopup: {},
     NIM_EVENT: { LOGIN_STATUS: 'login-status', LOGIN_FAILED: 'login-failed' },

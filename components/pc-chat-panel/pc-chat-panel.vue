@@ -31,7 +31,8 @@
 					<view v-else-if="message.type === 'revoked'" :id="message.anchor" :key="message.id"
 						class="time-divider revoked-message">
 						<text>{{ message.content }}</text>
-						<text v-if="message.direction === 'self'" class="revoked-message-edit" @click.stop="reEditMessage(message)">重新编辑</text>
+						<text v-if="message.direction === 'self'" class="revoked-message-edit"
+							@click.stop="reEditMessage(message)">重新编辑</text>
 					</view>
 					<view v-else :id="message.anchor" :key="message.id" class="message-row"
 						:class="[message.direction, { 'message-row--person-card': message.type === 'person-card' }]"
@@ -100,7 +101,8 @@
 							<view v-if="message.transcription && message.transcription.status !== 'loading'"
 								class="message-bubble audio-transcription"
 								:class="{ 'audio-transcription--error': message.transcription.status === 'error' }"
-								role="status" aria-live="polite">{{ message.transcription.text || message.transcription.error }}</view>
+								role="status" aria-live="polite">
+								{{ message.transcription.text || message.transcription.error }}</view>
 						</view>
 						<view v-else-if="message.type !== 'person-card'" class="message-bubble message-bubble--text">
 							<view class="message-text">
@@ -156,7 +158,7 @@
 									:disabled="isCheckingBlockStatus || isUpdatingBlockStatus || !accessReady || opening"
 									:aria-busy="isCheckingBlockStatus || isUpdatingBlockStatus ? 'true' : 'false'"
 									@click="selectMoreAction('block')">{{ blockActionLabel }}</button>
-								<button class="more-menu-item" @click="selectMoreAction('report', '举报')">举报</button>
+								<!-- <button class="more-menu-item" @click="selectMoreAction('report', '举报')">举报</button> -->
 							</view>
 						</view>
 					</view>
@@ -261,7 +263,8 @@
 		formatConversationTime
 	} from '../../services/conversation'
 	import {
-		requestApi, ensureChatLimitsBeforeChangeJob
+		requestApi,
+		ensureChatLimitsBeforeChangeJob
 	} from '../../services/request'
 	import {
 		getTalentAvatar
@@ -328,8 +331,10 @@
 
 	function matchesRevokeRefer(message, refer) {
 		if (!message || !refer || !refer.conversationId || message.conversationId !== refer.conversationId) return false
-		return Boolean((refer.messageClientId && message.messageClientId && String(refer.messageClientId) === String(message.messageClientId)) ||
-			(refer.messageServerId && message.messageServerId && String(refer.messageServerId) === String(message.messageServerId)))
+		return Boolean((refer.messageClientId && message.messageClientId && String(refer.messageClientId) === String(
+				message.messageClientId)) ||
+			(refer.messageServerId && message.messageServerId && String(refer.messageServerId) === String(message
+				.messageServerId)))
 	}
 
 	function messageId(message) {
@@ -638,7 +643,8 @@
 						durationSeconds,
 						audioWidth: audioBubbleWidth(durationSeconds),
 						mimeType: getAudioMimeType(attachment),
-						transcription: this.audioTranscriptions[id] && this.audioTranscriptions[id].url === attachment.url ?
+						transcription: this.audioTranscriptions[id] && this.audioTranscriptions[id].url ===
+							attachment.url ?
 							this.audioTranscriptions[id] : null,
 						content,
 						person,
@@ -792,8 +798,8 @@
 					}
 					// Limits 返回的当前职位位于 Message 中；顶层 JobName 仅作旧数据兼容。
 					const limitsMessage = parseObject(data.Message !== undefined ? data.Message : response.Message)
-					const jobName = limitsMessage && limitsMessage.JobName !== undefined ? limitsMessage.JobName
-						: data.JobName !== undefined ? data.JobName : response.JobName
+					const jobName = limitsMessage && limitsMessage.JobName !== undefined ? limitsMessage.JobName :
+						data.JobName !== undefined ? data.JobName : response.JobName
 					if (jobName !== undefined && jobName !== null) this.jobName = String(jobName).trim()
 					// 与现有聊天页一致，兼容权限提示位于 Data 或响应根节点的返回结构。
 					const successStep = data.SuccessStep || response.SuccessStep
@@ -904,7 +910,14 @@
 				if (name === '立即上传') {
 					// 资质上传直接在用户点击确认时打开新窗口，保留当前聊天页面。
 					const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function' ?
-						window.open('https://www.texhr.cn/ehr/qualification/', '_blank') : null
+						window.open('http://www.texhr.cn/ehr/qualification/', '_blank') : null
+					if (!openedWindow) uni.showToast({
+						title: '无法打开新窗口，请检查浏览器设置',
+						icon: 'none'
+					})
+				} else if (name === '发布') {
+					const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function' ?
+						window.open('http://www.texhr.cn/ehr/jobpost/', '_blank') : null
 					if (!openedWindow) uni.showToast({
 						title: '无法打开新窗口，请检查浏览器设置',
 						icon: 'none'
@@ -1143,8 +1156,14 @@
 					else {
 						const id = messageId(message)
 						const previous = map.get(id)
-						const revoked = (previous && previous.isRevoked) || (this._messageRevokeRefs || []).some(refer => matchesRevokeRefer(message, refer))
-						map.set(id, revoked ? { ...message, isRevoked: true, revokedText: previous && previous.revokedText !== undefined ? previous.revokedText : message.revokedText } : message)
+						const revoked = (previous && previous.isRevoked) || (this._messageRevokeRefs || []).some(
+							refer => matchesRevokeRefer(message, refer))
+						map.set(id, revoked ? {
+							...message,
+							isRevoked: true,
+							revokedText: previous && previous.revokedText !== undefined ? previous
+								.revokedText : message.revokedText
+						} : message)
 					}
 				})
 				// 历史、实时和发送回执可能包含相同消息，按 SDK 消息 ID 去重后再排序。
@@ -1201,7 +1220,8 @@
 				if (!this._alive) return
 				const refs = (Array.isArray(notifications) ? notifications : [])
 					.map(item => item && item.messageRefer)
-					.filter(refer => refer && refer.conversationId === this.conversationId && (refer.messageClientId || refer.messageServerId))
+					.filter(refer => refer && refer.conversationId === this.conversationId && (refer.messageClientId ||
+						refer.messageServerId))
 				if (!refs.length) return
 				this._messageRevokeRefs = (this._messageRevokeRefs || []).concat(refs)
 				this.mergeMessages(this.messages.filter(message => refs.some(refer => matchesRevokeRefer(message, refer))))
@@ -1953,7 +1973,8 @@
 			},
 			clearPendingAudioTranscriptions() {
 				Object.keys(this.audioTranscriptions).forEach(id => {
-					if (this.audioTranscriptions[id].status === 'loading') this.$delete(this.audioTranscriptions, id)
+					if (this.audioTranscriptions[id].status === 'loading') this.$delete(this.audioTranscriptions,
+						id)
 				})
 			},
 			async transcribeAudioMessage(message) {
@@ -1962,7 +1983,10 @@
 				if (!rawMessage || rawMessage.isRevoked || Number(rawMessage.messageType) !== 2 ||
 					rawMessage.conversationId !== this.conversationId) return
 				if (!isNimLoggedIn()) {
-					uni.showToast({ title: '聊天连接已断开，请稍后重试', icon: 'none' })
+					uni.showToast({
+						title: '聊天连接已断开，请稍后重试',
+						icon: 'none'
+					})
 					return
 				}
 				const id = messageId(rawMessage)
@@ -1970,7 +1994,12 @@
 				const previous = this.audioTranscriptions[id]
 				if (previous && previous.url === attachment.url && previous.status !== 'error') return
 				const conversationId = this.conversationId
-				const state = { url: attachment.url, status: 'loading', text: '', error: '' }
+				const state = {
+					url: attachment.url,
+					status: 'loading',
+					text: '',
+					error: ''
+				}
 				this.$set(this.audioTranscriptions, id, state)
 				// 消息被撤回、删除、替换或面板离开后，旧请求不能覆盖新状态。
 				const isCurrent = () => {
@@ -1995,8 +2024,8 @@
 					const measured = Number(this.audioDurations[id]) * 1000
 					const result = await service.voiceToText({
 						voiceUrl: attachment.url,
-						duration: Number.isFinite(duration) && duration > 0 ? duration :
-							Number.isFinite(measured) && measured > 0 ? measured : 0
+						duration: Number.isFinite(duration) && duration > 0 ? duration : Number.isFinite(
+							measured) && measured > 0 ? measured : 0
 					})
 					if (!isCurrent()) return
 					const text = typeof result === 'string' ? result.trim() : ''
@@ -2004,14 +2033,23 @@
 						errorText = '未识别到文字，请重试'
 						throw new Error(errorText)
 					}
-					this.$set(this.audioTranscriptions, id, { ...state, status: 'success', text })
+					this.$set(this.audioTranscriptions, id, {
+						...state,
+						status: 'success',
+						text
+					})
 				} catch (error) {
 					if (isCurrent()) {
-						this.$set(this.audioTranscriptions, id, { ...state, status: 'error', error: errorText })
+						this.$set(this.audioTranscriptions, id, {
+							...state,
+							status: 'error',
+							error: errorText
+						})
 						console.warn('[PC Chat] 语音转文字失败', error)
 					}
 				} finally {
-					if (this._alive && this.audioTranscriptions[id] === state) this.$delete(this.audioTranscriptions, id)
+					if (this._alive && this.audioTranscriptions[id] === state) this.$delete(this.audioTranscriptions,
+						id)
 				}
 			},
 			audioButtonLabel(message) {
