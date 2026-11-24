@@ -1576,7 +1576,7 @@
 				}
 				if (action && action.key === 'phrase-settings') {
 					const openedWindow = typeof window !== 'undefined' && typeof window.open === 'function'
-						? window.open('http://www.texhr.cn/ehr/chat/template/', '_blank') : null
+						? window.open('http://www.texhr.cn/ehr/chat/template/?type=1', '_blank') : null
 					if (!openedWindow) uni.showToast({ title: '无法打开新窗口，请检查浏览器设置', icon: 'none' })
 					return
 				}

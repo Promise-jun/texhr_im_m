@@ -189,14 +189,14 @@ function getAuthFromCookie(isEnterprise) {
 	if (url.includes('ehr')) {
 		return {
 			EnterpriseId: 19441,
-			Token: 'sns5jMMe_wkfe-4ZR5Js',
+			Token: '7Caz9GZJBNX0CQyWjmfR',
 			// EnterpriseId: 30709,
 			// Token: 'VLAJV1KH6sfuVCcRMI7H',
 		}
 	} else {
 		return {
-			PersonId: 272507,
-			Token: 'iR90cWvFv-wcwUKUPE5e',
+			PersonId: 210902,
+			Token: 'PQPS_L2mRS4VBoSNy3yV',
 		}
 	}
 
