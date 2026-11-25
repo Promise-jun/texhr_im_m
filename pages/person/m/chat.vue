@@ -782,6 +782,7 @@
 				scrollWithAnimation: false,
 				isRefreshingHistory: false,
 				isCheckingLimits: false,
+				mobileHide: false,
 				shouldCheckChatLimits: false,
 				chatLimitErrorMessage: '',
 				initialSuccessStep: null,
@@ -1108,6 +1109,10 @@
 							content: '当前聊天职位与页面职位不一致，是否切换聊天职位？',
 							confirmText: '立即切换',
 							success: result => {
+								if (result && result.cancel) {
+									this.navigateBack()
+									return
+								}
 								if (result && result.confirm) {
 									// 切换目标是当前页面职位，而不是 Limits 返回的旧聊天职位。
 									this.changeChatJob(normalizedCurrentJobId, returnedEnterpriseAccId)
@@ -1247,6 +1252,8 @@
 				if (data.Code !== undefined && Number(data.Code) !== 0) {
 					throw new Error(`获取沟通状态失败，数据错误码：${data.Code}`)
 				}
+				const mobileHide = data.MobileHide !== undefined ? data.MobileHide : response.MobileHide
+				this.mobileHide = mobileHide === true
 				const successStep = data.SuccessStep || response.SuccessStep
 				if (successStep) {
 					this.handleSuccessStep(successStep)
@@ -1315,7 +1322,7 @@
 					if (!await this.checkChatLimitsBeforeSend()) return
 					await this.checkOtherBlockedBeforeSend()
 					const textMessage = messageCreator.createTextMessage(maskPhoneNumbers(pendingGreeting
-						.greetingText))
+						.greetingText, this.mobileHide === true))
 					const textResult = await messageService.sendMessage(textMessage, this.conversationId)
 					if (!textResult || !textResult.message) throw new Error('默认招呼语文本发送失败：SDK 未返回消息')
 					await this.mergeMessages([textResult.message])
@@ -3877,7 +3884,8 @@
 					if (!await this.checkChatLimitsBeforeSend()) return false
 					await this.checkOtherBlockedBeforeSend()
 					const nim = getNimInstance()
-					const message = nim.V2NIMMessageCreator.createTextMessage(maskPhoneNumbers(content))
+					const message = nim.V2NIMMessageCreator.createTextMessage(maskPhoneNumbers(content,
+						this.mobileHide === true))
 					const result = await nim.V2NIMMessageService.sendMessage(message, this.conversationId)
 					if (!result || !result.message) throw new Error('消息发送失败：SDK 未返回消息')
 

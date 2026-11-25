@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
 const requestApiEnvironment = require('./request-api-helper.cjs')
+const maskPhoneNumbers = require('./mask-phone-helper.cjs')
 
 const root = path.resolve(__dirname, '..')
 const source = relative => fs.readFileSync(path.join(root, relative), 'utf8')
@@ -48,6 +49,7 @@ function environment() {
     return { Code: 0, Data: { Code: 0, Rows: [textRow] } }
   }
   const globals = {
+    maskPhoneNumbers,
     formatConversationTime: require('./conversation-time-helper.cjs'),
     console: { error() {}, warn() {} }, setTimeout, clearTimeout,
     UniPopup: {},

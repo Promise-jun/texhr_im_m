@@ -20,6 +20,7 @@ async function verify() {
   const modals = []
   const toasts = []
   let limitsSuccessStep = null
+  let mobileHide = true
   let limitsErrorMessage = ''
   let pageBackCount = 0
   const nim = {
@@ -69,6 +70,7 @@ async function verify() {
           Data: {
             JobId: 'job-7',
             CodeNum: '128943',
+            MobileHide: mobileHide,
             PersonAccId: 'person-1',
             EnterpriseAccId: 'enterprise-2',
             Message: { JobName: '面料采购' },
@@ -170,6 +172,7 @@ async function verify() {
   assert.equal(page.displayMessages.find(message => message.id === 'sent-2').type, 'text')
 
   page.checkOtherBlockedBeforeSend = async () => {}
+  mobileHide = false
   page.draft = '13812345678'
   const beforeTextLimitCheck = calls.filter(call => call.Name === 'Chat.MyChat.Limits').length
   const beforeTextSend = sent.length
@@ -180,8 +183,9 @@ async function verify() {
   })
   assert.equal(eventOrder[eventOrder.length - 2], 'Chat.MyChat.Limits')
   assert.equal(eventOrder[eventOrder.length - 1], 'send')
-  assert.equal(sent[sent.length - 1].message.text, '138****5678')
+  assert.equal(sent[sent.length - 1].message.text, '13812345678')
   assert.equal(page.draft, '')
+  mobileHide = true
   page.transcribedText = '13987654321'
   await page.sendTranscribedText()
   assert.equal(sent[sent.length - 1].message.text, '139****4321')

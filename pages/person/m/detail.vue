@@ -153,6 +153,7 @@
 		appendExternalReturnUrl,
 		getExternalReturnUrl
 	} from '../../../services/navigation'
+	import { maskPhoneNumbers } from '../../../services/mask-phone'
 	import UniPopup from '../../../uni_modules/uni-popup/components/uni-popup/uni-popup.vue'
 
 	const DEFAULT_AVATAR = '/static/default_avatar.png'
@@ -522,6 +523,8 @@
 				if (data.Code !== undefined && Number(data.Code) !== 0) {
 					throw new Error(`获取沟通状态失败，数据错误码：${data.Code}`)
 				}
+				const mobileHide = data.MobileHide !== undefined ? data.MobileHide : response.MobileHide
+				pending.mobileHide = mobileHide === true
 				const successStep = data.SuccessStep || response.SuccessStep
 				if (successStep) {
 					// 聊天页继续执行个人端现有的 SuccessStep 弹窗与操作。
@@ -574,8 +577,8 @@
 					if (!await this.checkContinueChatLimits(pending)) return false
 					await this.checkOtherBlockedBeforeSend(pending.enterpriseAccId, pending)
 					if (!this._detailPageAlive || this._pendingContinueChat !== pending) return false
-					const result = await service.sendMessage(creator.createTextMessage(CONTINUE_CHAT_TEXT),
-						conversationId)
+					const result = await service.sendMessage(creator.createTextMessage(maskPhoneNumbers(
+						CONTINUE_CHAT_TEXT, pending.mobileHide === true)), conversationId)
 					if (!result || !result.message) throw new Error('求职消息发送失败')
 					pending.textSent = true
 				}

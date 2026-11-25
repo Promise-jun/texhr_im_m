@@ -105,6 +105,18 @@ export function getCookie(name) {
 	return decodeCookieComponent(value)
 }
 
+export function hasEnterpriseAuth() {
+	if (!isEnterprisePage()) return false
+
+	const authCookie = getRawCookie(AUTH_COOKIE_KEYS.ENTERPRISE)
+	const cookieAuth = authCookie ? parseAuthCookie(authCookie, 'EnterpriseId') : null
+	if (cookieAuth && String(cookieAuth.EnterpriseId || '').trim() && String(cookieAuth.Token || '').trim()) return true
+
+	// 使用与 createRequestPayload 相同的鉴权来源，兼容企业站点托管的登录态。
+	const requestAuth = getAuthFromCookie(true)
+	return Boolean(requestAuth && String(requestAuth.EnterpriseId || '').trim() && String(requestAuth.Token || '').trim())
+}
+
 export function setEncodedCookie(name, encodedValue) {
 	// #ifdef H5
 	if (typeof document !== 'undefined') {
@@ -188,15 +200,17 @@ function getAuthFromCookie(isEnterprise) {
 	// 判断是否包含 ehr（区分大小写，EHR 匹配不到）
 	if (url.includes('ehr')) {
 		return {
-			EnterpriseId: 19441,
-			Token: '7Caz9GZJBNX0CQyWjmfR',
-			// EnterpriseId: 30709,
-			// Token: 'VLAJV1KH6sfuVCcRMI7H',
+			EnterpriseId: 198185,
+			Token: 'aFuE1dETzPb1DtwZbGcc',
+			// EnterpriseId: 19441,
+			// Token: 'hvORWdvz_gdnfOHYQYdF',
 		}
 	} else {
 		return {
+			// PersonId: 6651,
+			// Token: 'mI4CTEgnbH-Z8yCItYMx',
 			PersonId: 210902,
-			Token: 'PQPS_L2mRS4VBoSNy3yV',
+			Token: '3cACeoBFtJj4BEVNYD-P',
 		}
 	}
 

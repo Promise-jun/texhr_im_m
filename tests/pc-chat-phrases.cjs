@@ -154,9 +154,14 @@ async function verify() {
   assert.equal(greeting.modals.length, 0)
   console.log('PASS: matching jobs request Greetings by ResumeId and send the type=4 custom message before the text greeting')
 
-  const maskedGreeting = greetingEnvironment(undefined, { Code: 0, Data: { Greetings: '13812345678' } })
+  const maskedGreeting = greetingEnvironment({ Code: 0, Data: {
+    JobId: 'job', Message: { Person: { PersonName: '模拟人才' } }, MobileHide: true
+  } }, { Code: 0, Data: { Greetings: '13812345678' } })
   await maskedGreeting.panel.loadChatAccess()
   assert.equal(maskedGreeting.sends[1].text, '138****5678')
+  const unmaskedGreeting = greetingEnvironment(undefined, { Code: 0, Data: { Greetings: '13812345678' } })
+  await unmaskedGreeting.panel.loadChatAccess()
+  assert.equal(unmaskedGreeting.sends[1].text, '13812345678')
 
   const rootGreeting = greetingEnvironment(
     { Code: 0, Data: '{}', JobId: ' job ', Message: '{"Person":{"PersonName":"字符串内容"}}' },

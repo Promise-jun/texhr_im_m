@@ -517,6 +517,7 @@
 				jobListError: '',
 				messages: [],
 				accessReady: false,
+				mobileHide: false,
 				isCheckingAccess: false,
 				accessError: '',
 				limitsErrorMessage: '',
@@ -896,6 +897,8 @@
 					return false
 				}
 				const data = responseData(response)
+				const mobileHide = data.MobileHide !== undefined ? data.MobileHide : response.MobileHide
+				this.mobileHide = mobileHide === true
 				const successStep = data.SuccessStep || response.SuccessStep
 				if (successStep) {
 					this.handleSuccessStep(successStep, false)
@@ -1051,7 +1054,7 @@
 					if (!this.isCurrentChatGreeting(greeting) || !this.canSendText || !isNimLoggedIn())
 						return
 					const sent = await this.sendNimMessage(nim => nim.V2NIMMessageCreator
-						.createTextMessage(maskPhoneNumbers(greeting.greetingText)),
+						.createTextMessage(maskPhoneNumbers(greeting.greetingText, this.mobileHide === true)),
 						undefined, () => this.isCurrentChatGreeting(greeting))
 					if (sent) greeting.textSent = true
 				})().finally(() => {
@@ -1788,7 +1791,7 @@
 				if (typeof text !== 'string' || !text.trim()) return false
 				// 文本、表情和常用语都交给统一发送入口，不单独绕过黑名单查询。
 				return this.sendNimMessage(nim => nim.V2NIMMessageCreator.createTextMessage(maskPhoneNumbers(text
-					.trim())), draftSnapshot)
+					.trim(), this.mobileHide === true)), draftSnapshot)
 			},
 			async checkOtherBlockedBeforeSend(nim, personAccId) {
 				const conversationId = this.conversationId

@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const vm = require('vm')
 const requestApiEnvironment = require('./request-api-helper.cjs')
+const maskPhoneNumbers = require('./mask-phone-helper.cjs')
 const root = path.resolve(__dirname, '..')
 const source = file => fs.readFileSync(path.join(root, file), 'utf8')
 const pageSource = source('pages/ehr/pc/chat.vue')
@@ -38,6 +39,7 @@ function environment() {
       : { Code: 0, Data: { Rows: [] } }
   let continuePromise = null
   const globals = {
+    maskPhoneNumbers,
     PcChatPanel: {}, PcChatHistoryPanel: {},
     isNimLoggedIn: () => state.loggedIn,
     getNimInstance: () => ({

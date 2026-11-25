@@ -207,13 +207,16 @@
 	import {
 		getHistoryChatJobState, getHistoryChatButton, changeHistoryChatJob, getPcHistoryChatJobList
 	} from '../../../services/chat-history'
-	import { createRequestPayload, requestApi } from '../../../services/request'
+	import { createRequestPayload, hasEnterpriseAuth, requestApi } from '../../../services/request'
 	import { getTalentAvatar } from '../../../services/talent-avatar'
+	import { maskPhoneNumbers } from '../../../services/mask-phone'
 	import PcChatPanel from '../../../components/pc-chat-panel/pc-chat-panel.vue'
 	import PcChatHistoryPanel from '../../../components/pc-chat-history-panel/pc-chat-history-panel.vue'
 
 	const DEFAULT_AVATAR = '/static/default_avatar.png'
 	const COMPANY_INFORMATION_API = 'Enterprise.BasicInformation.GetById'
+	const ENTERPRISE_TOKEN_API = 'Enterprise.Account.GetEnterpriseToken'
+	const ENTERPRISE_TOKEN_ERROR_MESSAGE = '发起聊天需升级成为VIP会员，热线:400-672-6607'
 	const CONTINUE_CHAT_TEXT = '好久没互动了，我对你简历很感兴趣，快来聊聊~'
 	const PC_JOB_LIST_API = 'Chat.Chat.GetJobList'
 	const CHAT_SAVE_API = 'Chat.Chat.Save'
@@ -357,6 +360,10 @@
 			this._routeConversationPromise = null
 			this._routeConversationOpened = false
 			this._expiredRouteNoticePending = false
+			this._enterpriseTokenChecked = false
+			this._enterpriseTokenDenied = false
+			this._enterpriseTokenErrorRedirected = false
+			this._enterpriseTokenCheckPromise = null
 			// uni-app 会把 URL 查询参数传给 onLoad；兼容大小写，方便外部链接传参。
 			this.routePersonAccId = String(options.personAccId || options.PersonAccId || '').trim()
 			const messageExistedOption = options.messageExisted === undefined
@@ -369,12 +376,14 @@
 		},
 		onShow() {
 			this.pageVisible = true
-			this.loadCompanyName()
-			this.showExpiredRouteNotice()
-			// 页面恢复显示时主动刷新，覆盖页面隐藏期间发生的会话变化。
-			this.currentTime = Date.now()
-			if (this.routePersonAccId) this.openRouteConversationAfterLoad()
-			else this.loadConversations()
+			const isLoggedIn = typeof hasEnterpriseAuth === 'function' && hasEnterpriseAuth()
+			if (!isLoggedIn) return this.loadVisiblePageData()
+
+			return this.checkEnterpriseToken().then(canChat => {
+				if (!this._conversationPageAlive || !this.pageVisible) return
+				if (!canChat) return this.redirectEnterpriseTokenError()
+				this.loadVisiblePageData()
+			})
 		},
 		onHide() {
 			this.pageVisible = false
@@ -395,6 +404,47 @@
 			if (this._conversationRefreshTimer) clearTimeout(this._conversationRefreshTimer)
 		},
 		methods: {
+			loadVisiblePageData() {
+				if (!this._conversationPageAlive || !this.pageVisible) return
+				this.loadCompanyName()
+				this.showExpiredRouteNotice()
+				// 页面恢复显示时主动刷新，覆盖页面隐藏期间发生的会话变化。
+				this.currentTime = Date.now()
+				if (this.routePersonAccId) this.openRouteConversationAfterLoad()
+				else this.loadConversations()
+			},
+			async checkEnterpriseToken() {
+				if (this._enterpriseTokenDenied) return false
+				const isLoggedIn = typeof hasEnterpriseAuth === 'function' && hasEnterpriseAuth()
+				if (this._enterpriseTokenChecked || !isLoggedIn) return true
+				if (this._enterpriseTokenCheckPromise) return this._enterpriseTokenCheckPromise
+
+				const checkPromise = (async () => {
+					try {
+						const response = await requestApi({ Name: ENTERPRISE_TOKEN_API })
+						if (!this._conversationPageAlive) return false
+						const data = parseResponseObject(response && response.Data)
+						if ((response && response.IsSuccessed === false) || (data && data.IsSuccessed === false)) {
+							this._enterpriseTokenDenied = true
+							return false
+						}
+						this._enterpriseTokenChecked = true
+					} catch (error) {
+						console.error('[PC Chat] 获取企业聊天权限失败', error)
+					} finally {
+						this._enterpriseTokenCheckPromise = null
+					}
+					return true
+				})()
+				this._enterpriseTokenCheckPromise = checkPromise
+				return checkPromise
+			},
+			redirectEnterpriseTokenError() {
+				if (!this._enterpriseTokenDenied || this._enterpriseTokenErrorRedirected) return false
+				const redirected = this.redirectToRouteError(ENTERPRISE_TOKEN_ERROR_MESSAGE, '立即升级')
+				if (redirected) this._enterpriseTokenErrorRedirected = true
+				return redirected
+			},
 			// 历史列表滚动到底部时请求下一页；最近会话仍沿用原有滚动行为。
 			handleConversationListScroll(event) {
 				this.closeConversationMenu()
@@ -1366,16 +1416,18 @@
 				if (limitsData.Code !== undefined && Number(limitsData.Code) !== 0) {
 					throw new Error(`获取沟通状态失败，数据错误码：${limitsData.Code}`)
 				}
+				const mobileHide = limitsData.MobileHide !== undefined ? limitsData.MobileHide : limitsResponse.MobileHide
 				if (limitsData.SuccessStep || limitsResponse.SuccessStep) {
 					// 让实时聊天面板用同一份 Limits 响应执行企业端 SuccessStep 逻辑。
 					this.showContinueChatSuccessStep(this.updateContinueJobDetail(detail, enterprise), limitsResponse)
 					return false
 				}
-				return true
+				return { mobileHide: mobileHide === true }
 			},
 			async sendContinueHistoryMessage(detail, enterprise, isCurrent) {
 				if (!isNimLoggedIn()) return false
-				if (!await this.checkContinueHistoryLimits(detail, enterprise, isCurrent)) return false
+				const limits = await this.checkContinueHistoryLimits(detail, enterprise, isCurrent)
+				if (!limits) return false
 				const nim = getNimInstance()
 				const creator = nim && nim.V2NIMMessageCreator
 				const service = nim && nim.V2NIMMessageService
@@ -1392,7 +1444,7 @@
 					if (isCurrent && !isCurrent()) return false
 				}
 				if (typeof creator.createTextMessage !== 'function') throw new Error('当前聊天服务不支持发送文本消息')
-				message = creator.createTextMessage(CONTINUE_CHAT_TEXT)
+				message = creator.createTextMessage(maskPhoneNumbers(CONTINUE_CHAT_TEXT, limits.mobileHide === true))
 				const result = await service.sendMessage(message, detail.conversationId)
 				if (!result || !result.message) throw new Error('继续聊天消息发送失败')
 				if (isCurrent && !isCurrent()) return false
