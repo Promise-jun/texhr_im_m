@@ -336,7 +336,7 @@ function formatConversationClock(date) {
 	return `${padNumber(date.getHours())}:${padNumber(date.getMinutes())}`
 }
 
-/** 沟通时间优先显示最近 24 小时，再按昨天、前天、今年和往年展示，精确到分钟。 */
+/** 沟通时间按本地日历日显示今天、昨天、前天和更早日期，精确到分钟。 */
 export function formatConversationTime(timestamp, now = Date.now()) {
 	if (!timestamp) return ''
 
@@ -352,8 +352,7 @@ export function formatConversationTime(timestamp, now = Date.now()) {
 	const calendarDayDiff = Math.round((todayStart - dateStart) / DAY_IN_MS)
 	const clock = formatConversationClock(date)
 
-	const elapsed = currentDate.getTime() - date.getTime()
-	if (calendarDayDiff === 0 || (elapsed >= 0 && elapsed < DAY_IN_MS)) return clock
+	if (calendarDayDiff === 0) return clock
 	if (calendarDayDiff === 1) return `昨天 ${clock}`
 	if (calendarDayDiff === 2) return `前天 ${clock}`
 	const day = `${padNumber(date.getMonth() + 1)}月${padNumber(date.getDate())}日 ${clock}`
@@ -378,9 +377,9 @@ export function formatConversationListTime(timestamp, now = Date.now()) {
 	const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 	const calendarDayDiff = Math.round((todayStart - dateStart) / DAY_IN_MS)
 	const clock = formatConversationClock(date)
-	const elapsed = currentDate.getTime() - date.getTime()
 
-	if (calendarDayDiff === 0 || (elapsed >= 0 && elapsed < DAY_IN_MS)) return clock
+	// 列表按本地日历日标注日期，避免跨过午夜但未满 24 小时的昨天消息只显示时分。
+	if (calendarDayDiff === 0) return clock
 	if (calendarDayDiff === 1) return '昨天 ' + clock
 	if (calendarDayDiff === 2) return '前天 ' + clock
 

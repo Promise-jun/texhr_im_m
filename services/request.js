@@ -200,17 +200,13 @@ function getAuthFromCookie(isEnterprise) {
 	// 判断是否包含 ehr（区分大小写，EHR 匹配不到）
 	if (url.includes('ehr')) {
 		return {
-			EnterpriseId: 198185,
-			Token: 'aFuE1dETzPb1DtwZbGcc',
-			// EnterpriseId: 19441,
-			// Token: 'hvORWdvz_gdnfOHYQYdF',
+			EnterpriseId: 194631,
+			Token: 'BGeLIWCh7lks7wHbS-3K',
 		}
 	} else {
 		return {
-			// PersonId: 6651,
-			// Token: 'mI4CTEgnbH-Z8yCItYMx',
-			PersonId: 210902,
-			Token: '3cACeoBFtJj4BEVNYD-P',
+			PersonId: 272555,
+			Token: 'CU8U4zDCLoYEdl9n57ME',
 		}
 	}
 

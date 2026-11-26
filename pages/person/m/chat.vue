@@ -1108,6 +1108,7 @@
 							title: '提示',
 							content: '当前聊天职位与页面职位不一致，是否切换聊天职位？',
 							confirmText: '立即切换',
+							cancelText: '关闭会话',
 							success: result => {
 								if (result && result.cancel) {
 									this.navigateBack()

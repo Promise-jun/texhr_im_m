@@ -9,11 +9,12 @@ const now = new Date(2026, 10, 23, 18, 18).getTime()
 const at = (year, month, day, hour = 9, minute = 8) => new Date(year, month - 1, day, hour, minute).getTime()
 
 assert.equal(formatConversationListTime(at(2026, 11, 23, 17, 30), now), '17:30')
-assert.equal(formatConversationListTime(at(2026, 11, 22, 20, 0), now), '20:00', 'within 24 hours takes priority over yesterday')
+assert.equal(formatConversationListTime(at(2026, 11, 22, 20, 0), now), '昨天 20:00', 'yesterday is based on calendar day even within 24 hours')
 assert.equal(formatConversationListTime(at(2026, 11, 22, 10, 0), now), '昨天 10:00')
 assert.equal(formatConversationListTime(at(2026, 11, 21, 9, 8), now), '前天 09:08')
 assert.equal(formatConversationListTime(at(2026, 11, 15, 9, 8), now), '11月15日')
 assert.equal(formatConversationListTime(at(2025, 12, 15, 9, 8), now), '2025年12月15日')
+assert.equal(formatConversationTime(at(2026, 11, 22, 20, 0), now), '昨天 20:00', 'chat time divider labels yesterday within 24 hours')
 assert.equal(formatConversationTime(at(2025, 12, 15, 9, 8), now), '2025年12月15日 09:08', 'message detail keeps the time')
 assert.equal(formatConversationListTime('invalid', now), '')
 
